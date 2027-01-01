@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dagelijkse Micro-les Chinees v5.6</title>
+<title>Dagelijkse Micro-les Chinees v6.7</title>
 <meta name="claude:search" content="Chinese lesapp voor Nederlandstalige VWO-leerlingen: dialogen, woorden, grammatica en quizvragen bij HSK 2 alle 15 lessen, met woordtrainer, oefenreeks en planning.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
@@ -17,11 +17,11 @@ body{background:#f8f7f4;color:#1e293b;font-family:Inter,sans-serif}
 </head>
 <body>
 <main class="max-w-3xl mx-auto p-4 space-y-4">
-<header class="box"><h1 class="text-xl font-extrabold">Dagelijkse Micro-les Chinees v5.6</h1>
+<header class="box"><h1 class="text-xl font-extrabold">Dagelijkse Micro-les Chinees v6.7</h1>
 <p class="text-sm mt-1">🔥 <b id="streak">0</b> dagen op rij · <span id="days"></span></p>
 <select id="sel" class="btn w-full mt-3"></select>
 <div id="grid" class="grid grid-cols-5 gap-2 mt-3"></div>
-<p class="text-xs mt-2">Grijs vanaf 10% · Lichtblauw vanaf 40% · Geel vanaf 60% · Lichtgroen vanaf 85% · Groen ✓ 100% van alle punten. Bewaard op dit apparaat.</p><div id="meter" class="mt-2 text-sm"></div></header>
+<p class="text-xs mt-2">Grijs vanaf 10% · Lichtroze vanaf 25% · Lichtblauw vanaf 40% · Geel vanaf 60% · Lichtgroen vanaf 85% · Groen ✓ 100% van alle punten. Bewaard op dit apparaat.</p><div id="meter" class="mt-2 text-sm"></div></header>
 <section class="box"><h2 id="title" class="font-bold text-lg"></h2>
 <div class="flex flex-wrap gap-2 my-3"><button class="btn" id="py">Pinyin aan/uit</button><button class="btn" id="nl">Vertaling aan/uit</button><button class="btn" id="tv">🔁 Terugvertalen</button><button class="btn" id="tts">🔊 Spreek uit</button></div>
 <label class="block text-sm font-semibold mb-3">Stem<select id="voice" class="btn w-full mt-1"></select></label>
@@ -156,7 +156,7 @@ $('sel').innerHTML=L.map((l,k)=>`<option value="${k}">Les ${k+1}: ${l.t}</option
 $('days').textContent='nog '+Math.max(0,Math.ceil((new Date(2028,4,1)-new Date())/864e5))+' dagen tot 1 mei 2028';
 var T=false,dqSel=null;
 const box=(id,t)=>`<label class="btn flex items-center gap-1"><input type="checkbox" data-m="${id}" ${M[id]?'checked':''}>${t}</label>`;
-const checks=id=>`<div class="flex flex-wrap gap-2 mt-2"><button class="btn" data-say="${id}" aria-label="Spreek uit">🔊</button>${id[0]==='d'?`<button class="btn" data-ai="${id}" aria-label="Vraag een AI naar deze zin">🤖 AI</button>`:''}${box(id+'p','zonder pinyin')}${box(id+'n',id[0]==='d'?'terugvertalen en schrijven':'terugvertalen')}</div>`;
+const checks=id=>`<div class="flex flex-wrap gap-2 mt-2"><button class="btn" data-say="${id}" aria-label="Spreek uit">🔊</button>${id[0]==='d'?`<button class="btn" data-ai="${id}" aria-label="Vraag een AI naar deze zin">🤖 AI</button>`:''}${box(id+'p','zonder pinyin')}${box(id+'n','terugvertalen')}${id[0]==='d'||id[0]==='q'?box(id+'s','zelf schrijven'):''}</div>`;
 // even spieken: pinyin of vertaling verdwijnt na 3 seconden
 const peek=(k,h)=>{const knop=(n,t,a)=>`<button class="rounded-full border border-stone-300 bg-white text-stone-500 text-xs px-2.5 py-1.5" style="font-family:Inter,sans-serif" data-peek="${n}" data-k="${k}" aria-label="${a}">${t}</button>`;return `<div data-line><div class="zh text-xl leading-relaxed">${h} <span class="inline-flex gap-1 align-middle whitespace-nowrap">${knop(1,'pīn','Toon 3 seconden de pinyin')}${knop(2,'NL','Toon 3 seconden de vertaling')}</span></div><p class="text-sm text-teal-700" data-out="1" aria-live="polite"></p><p class="text-sm italic" data-out="2" aria-live="polite"></p></div>`};
 // AI-hulp: prompt kopiëren en de gekozen AI openen
@@ -207,13 +207,13 @@ var M={};try{M=JSON.parse(localStorage.getItem('zh_master'))||{}}catch(e){}
 function store(){try{localStorage.setItem('zh_master',JSON.stringify(M))}catch(e){}}
 // punten: quiz 1 per vraag, dialoogvraag 1, elk vinkje 0,5
 function score(k){const ids=L[k].d.map((l,n)=>`d${k}_${n}`).concat('q'+k,W.filter(w=>w[3]===k+1&&!w[4]).map(w=>'w'+w[0]+w[1]));
-const vink=ids.reduce((t,id)=>t+(M[id+'p']?.5:0)+(M[id+'n']?.5:0),0),quizP=Math.max(M['z'+k]??Math.round((prog[k]||0)*8/100),L[k].q.filter((q,n)=>M['v'+k+'_'+n]).length),dv=M['c'+k]?1:0;
-const zv=[0,1,2,3,4].filter(n=>M['s'+k+'_'+n]).length,zs=WR[k].reduce((t,c)=>t+(M['h'+c[0]]||0),0),got=vink+quizP+dv+zv+zs,max=ids.length+L[k].q.length+6+WR[k].length;return{zs,zv,vink,quizP,dv,got,max,vmax:ids.length,pct:Math.floor(got/max*100)}}
+const vink=ids.reduce((t,id)=>t+(M[id+'p']?.5:0)+(M[id+'n']?.5:0)+(M[id+'s']?.5:0),0),quizP=Math.max(M['z'+k]??Math.round((prog[k]||0)*8/100),L[k].q.filter((q,n)=>M['v'+k+'_'+n]).length),dv=M['c'+k]?1:0;
+const zv=[0,1,2,3,4].filter(n=>M['s'+k+'_'+n]).length,zs=WR[k].reduce((t,c)=>t+(M['h'+c[0]]||0),0),got=vink+quizP+dv+zv+zs,max=ids.length+(L[k].d.length+1)*.5+L[k].q.length+6+WR[k].length;return{zs,zv,vink,quizP,dv,got,max,vmax:ids.length+(L[k].d.length+1)*.5,pct:Math.floor(got/max*100)}}
 // lichtgroen bij 1 punt, lichtblauw bij 0,5
 function kleur(el,p){el.style.background=p>=1?'#bbf7d0':p>=.5?'#bae6fd':''}
-function kleurKaarten(){document.querySelectorAll('[data-card]').forEach(el=>{const id=el.dataset.card;kleur(el,(M[id+'p']?.5:0)+(M[id+'n']?.5:0)+(id[0]==='q'&&M['c'+id.slice(1)]?1:0))})}
+function kleurKaarten(){document.querySelectorAll('[data-card]').forEach(el=>{const id=el.dataset.card;kleur(el,(M[id+'p']?.5:0)+(M[id+'n']?.5:0)+(M[id+'s']?.5:0)+(id[0]==='q'&&M['c'+id.slice(1)]?1:0))})}
 function paint(){kleurKaarten();$('grid').innerHTML='';L.forEach((l,k)=>{const p=score(k).pct,b=document.createElement('button');b.className='btn';b.textContent=(k+1)+(p===100?' ✓':'');
-if(p>=10){b.style.background=p===100?'#15803d':p>=85?'#86efac':p>=60?'#fde047':p>=40?'#bae6fd':'#d6d3d1';b.style.color=p===100?'#fff':'#1e293b'}
+if(p>=10){b.style.background=p===100?'#15803d':p>=85?'#86efac':p>=60?'#fde047':p>=40?'#bae6fd':p>=25?'#fbcfe8':'#d6d3d1';b.style.color=p===100?'#fff':'#1e293b'}
 if(k===i)b.style.outline='3px solid #0d9488';b.title=`Les ${k+1}: ${p}%`;b.setAttribute('aria-label',b.title);b.onclick=()=>{i=k;render()};$('grid').appendChild(b)});$('sel').value=i;
 const x=score(i),n=x.pct===100?'🏆 Meester':x.pct>=60?'💪 Gevorderd':x.pct>=40?'🚶 Op weg':'🌱 Starter';
 $('meter').innerHTML=`<b>Les ${i+1}: ${n} · ${x.pct}%</b> (${x.got} van ${x.max} punten)<progress class="w-full" max="${x.max}" value="${x.got}"></progress><div class="text-xs">Afgevinkt ${x.vink}/${x.vmax} · Quiz ${x.quizP}/${L[i].q.length} · Dialoogvraag ${x.dv}/1 · Vertaalzinnen ${x.zv}/5 · Schrijven ${x.zs}/${WR[i].length}</div>`}
