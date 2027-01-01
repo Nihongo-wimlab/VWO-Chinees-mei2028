@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dagelijkse Micro-les Chinees v6.7</title>
+<title>Dagelijkse Micro-les Chinees v7.1</title>
 <meta name="claude:search" content="Chinese lesapp voor Nederlandstalige VWO-leerlingen: dialogen, woorden, grammatica en quizvragen bij HSK 2 alle 15 lessen, met woordtrainer, oefenreeks en planning.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
@@ -17,16 +17,18 @@ body{background:#f8f7f4;color:#1e293b;font-family:Inter,sans-serif}
 </head>
 <body>
 <main class="max-w-3xl mx-auto p-4 space-y-4">
-<header class="box"><h1 class="text-xl font-extrabold">Dagelijkse Micro-les Chinees v6.7</h1>
+<div id="hud" class="sticky z-20 rounded-xl border border-stone-300 px-3 py-2 shadow text-sm" style="top:env(safe-area-inset-top,0px);background:#fff" role="status"></div>
+<header class="box"><h1 class="text-xl font-extrabold">Dagelijkse Micro-les Chinees v7.1</h1>
 <p class="text-sm mt-1">🔥 <b id="streak">0</b> dagen op rij · <span id="days"></span></p>
 <select id="sel" class="btn w-full mt-3"></select>
 <div id="grid" class="grid grid-cols-5 gap-2 mt-3"></div>
-<p class="text-xs mt-2">Grijs vanaf 10% · Lichtroze vanaf 25% · Lichtblauw vanaf 40% · Geel vanaf 60% · Lichtgroen vanaf 85% · Groen ✓ 100% van alle punten. Bewaard op dit apparaat.</p><div id="meter" class="mt-2 text-sm"></div></header>
+<p class="text-xs mt-2">Grijs vanaf 10% · Lichtroze vanaf 25% · Lichtblauw vanaf 40% · Geel vanaf 60% · Oranje vanaf 70% · Lichtgroen vanaf 85% · Groen ✓ 100% van alle punten. Bewaard op dit apparaat.</p><div id="meter" class="mt-2 text-sm"></div></header>
 <section class="box"><h2 id="title" class="font-bold text-lg"></h2>
 <div class="flex flex-wrap gap-2 my-3"><button class="btn" id="py">Pinyin aan/uit</button><button class="btn" id="nl">Vertaling aan/uit</button><button class="btn" id="tv">🔁 Terugvertalen</button><button class="btn" id="tts">🔊 Spreek uit</button></div>
 <label class="block text-sm font-semibold mb-3">Stem<select id="voice" class="btn w-full mt-1"></select></label>
 <label class="block text-sm font-semibold mb-3">Spreeksnelheid<select id="rate" class="btn w-full mt-1"><option value="0.4">Heel langzaam</option><option value="0.6">Langzaam</option><option value="0.85" selected>Normaal</option><option value="1">Vlot</option></select></label>
-<label class="block text-sm font-semibold mb-3">AI-hulp bij de 🤖-knop<select id="ai" class="btn w-full mt-1"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select></label>
+<label class="block text-sm font-semibold mb-3">AI-hulp bij de 🤖-knop<select id="ai" class="btn w-full mt-1"><option value="claude">Claude</option><option value="gemini">Gemini (plak met Ctrl+V of Cmd+V)</option><option value="chatgpt">ChatGPT</option></select></label>
+<p id="aihint" class="text-sm text-amber-700 mb-3" role="status" hidden>Gemini: na een tik op 🤖 AI plak je de vraag zelf met Ctrl+V (Windows) of Cmd+V (Mac). Op een telefoon: lang drukken en Plakken.</p>
 <p id="voicemsg" class="text-sm text-amber-700 mb-3"></p>
 <p class="text-sm mb-2">Vink af wat je zonder hulp kunt (elk 0,5 punt).</p><div id="dialog" class="space-y-2"></div><div id="dq" class="mt-4 rounded-xl p-2"></div></section>
 <section class="box"><h2 class="font-bold mb-3">Woorden (tik voor uitleg)</h2><div id="vocab" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></section>
@@ -162,11 +164,13 @@ const peek=(k,h)=>{const knop=(n,t,a)=>`<button class="rounded-full border borde
 // AI-hulp: prompt kopiëren en de gekozen AI openen
 try{const a=localStorage.getItem('zh_ai');if(a)$('ai').value=a}catch(e){}
 $('ai').onchange=()=>{try{localStorage.setItem('zh_ai',$('ai').value)}catch(e){}};
+const aihint=()=>$('aihint').hidden=$('ai').value!=='gemini';aihint();$('ai').addEventListener('change',aihint);
 function askAI(b,zin){const p=`${zin}\n\nVertel meer over hoe deze zin in elkaar steekt en geef meer voorbeelden op A2/B1 niveau.`,a=$('ai').value||'claude',q=encodeURIComponent(p);
 const url=a==='gemini'?'https://gemini.google.com/app':a==='chatgpt'?'https://chatgpt.com/?q='+q:'https://claude.ai/new?q='+q;
 let msg=b.parentElement.nextElementSibling;if(!msg){msg=document.createElement('p');msg.className='text-sm mt-1 whitespace-pre-line';msg.setAttribute('role','status');b.parentElement.after(msg)}
 const handmatig=()=>msg.textContent='Kopiëren lukte niet. Selecteer en kopieer zelf:\n'+p;
-try{navigator.clipboard.writeText(p).then(()=>msg.textContent='Vraag gekopieerd. Staat het invoerveld van de AI leeg, plak de vraag er dan in.',handmatig)}catch(e){handmatig()}
+try{navigator.clipboard.writeText(p).then(()=>msg.textContent=a==='gemini'?'Vraag gekopieerd. Plak hem in Gemini met Ctrl+V of Cmd+V (telefoon: lang drukken en Plakken).':'Vraag gekopieerd. Staat het invoerveld van de AI leeg, plak de vraag er dan in.',handmatig)}catch(e){handmatig()}
+if(a==='gemini')msg.textContent='Plak de vraag in Gemini met Ctrl+V of Cmd+V (telefoon: lang drukken en Plakken).';
 window.open(url,'_blank','noopener')}
 function wire(root,texts){root.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>askAI(b,texts[b.dataset.ai]));root.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,n=+b.dataset.peek;const out=b.closest('[data-line]').querySelector(`[data-out="${n}"]`);clearTimeout(out.timer);out.textContent=(k<0?DQ[i][0]:L[i].d[k])[n];out.timer=setTimeout(()=>out.textContent='',3000)});root.querySelectorAll('[data-m]').forEach(c=>c.onchange=()=>{c.checked?M[c.dataset.m]=1:delete M[c.dataset.m];store();paint()});root.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(texts[b.dataset.say]));kleurKaarten()}
 function dialog(){const texts={};$('dialog').innerHTML=L[i].d.map((l,k)=>{const id=`d${i}_${k}`;texts[id]=l[0];return `<div data-card="${id}" class="rounded-xl border p-3 ${k%2?'bg-teal-50 ml-4':'bg-stone-50 mr-4'}">${T?`<div>${l[2]}</div><details><summary class="text-sm text-teal-700">Toon Chinees</summary><div class="zh text-xl">${l[0]}</div><div class="text-sm">${l[1]}</div></details>`:`${peek(k,l[0])}${P?`<div class="text-sm text-teal-700">${l[1]}</div>`:''}${N?`<div class="text-sm italic">${l[2]}</div>`:''}`}${checks(id)}</div>`}).join('');wire($('dialog'),texts);
@@ -207,16 +211,22 @@ var M={};try{M=JSON.parse(localStorage.getItem('zh_master'))||{}}catch(e){}
 function store(){try{localStorage.setItem('zh_master',JSON.stringify(M))}catch(e){}}
 // punten: quiz 1 per vraag, dialoogvraag 1, elk vinkje 0,5
 function score(k){const ids=L[k].d.map((l,n)=>`d${k}_${n}`).concat('q'+k,W.filter(w=>w[3]===k+1&&!w[4]).map(w=>'w'+w[0]+w[1]));
-const vink=ids.reduce((t,id)=>t+(M[id+'p']?.5:0)+(M[id+'n']?.5:0)+(M[id+'s']?.5:0),0),quizP=Math.max(M['z'+k]??Math.round((prog[k]||0)*8/100),L[k].q.filter((q,n)=>M['v'+k+'_'+n]).length),dv=M['c'+k]?1:0;
-const zv=[0,1,2,3,4].filter(n=>M['s'+k+'_'+n]).length,zs=WR[k].reduce((t,c)=>t+(M['h'+c[0]]||0),0),got=vink+quizP+dv+zv+zs,max=ids.length+(L[k].d.length+1)*.5+L[k].q.length+6+WR[k].length;return{zs,zv,vink,quizP,dv,got,max,vmax:ids.length+(L[k].d.length+1)*.5,pct:Math.floor(got/max*100)}}
+const vink=ids.reduce((t,id)=>t+(M[id+'p']?.5:0)+(M[id+'n']?.5:0)+(M[id+'s']?.5:0),0),quizP=L[k].q.filter((q,n)=>M['v'+k+'_'+n]).length,dv=M['c'+k]?1:0;
+const zv=[0,1,2,3,4].filter(n=>M['s'+k+'_'+n]).length,zs=WR[k].reduce((t,c)=>t+(M['h'+c[0]]||0),0),tw=W.filter(w=>w[3]===k+1&&!w[4]),zt=tw.filter(w=>M['t'+w[0]+w[1]]).length*.5,got=vink+quizP+dv+zv+zs+zt,max=ids.length+(L[k].d.length+1)*.5+L[k].q.length+6+WR[k].length+tw.length*.5;return{zt,tmax:tw.length*.5,zs,zv,vink,quizP,dv,got,max,vmax:ids.length+(L[k].d.length+1)*.5,pct:Math.floor(got/max*100)}}
 // lichtgroen bij 1 punt, lichtblauw bij 0,5
 function kleur(el,p){el.style.background=p>=1?'#bbf7d0':p>=.5?'#bae6fd':''}
-function kleurKaarten(){document.querySelectorAll('[data-card]').forEach(el=>{const id=el.dataset.card;kleur(el,(M[id+'p']?.5:0)+(M[id+'n']?.5:0)+(M[id+'s']?.5:0)+(id[0]==='q'&&M['c'+id.slice(1)]?1:0))})}
-function paint(){kleurKaarten();$('grid').innerHTML='';L.forEach((l,k)=>{const p=score(k).pct,b=document.createElement('button');b.className='btn';b.textContent=(k+1)+(p===100?' ✓':'');
-if(p>=10){b.style.background=p===100?'#15803d':p>=85?'#86efac':p>=60?'#fde047':p>=40?'#bae6fd':p>=25?'#fbcfe8':'#d6d3d1';b.style.color=p===100?'#fff':'#1e293b'}
+function kleurKaarten(){document.querySelectorAll('[data-card]').forEach(el=>{const id=el.dataset.card,n=['p','n','s'].filter(x=>M[id+x]).length;
+if(id[0]==='d'||id[0]==='q')el.style.background=['','#fbcfe8','#bae6fd','#bbf7d0'][n];else kleur(el,n*.5)})}
+const kleurPct=p=>p===100?'#15803d':p>=85?'#86efac':p>=70?'#fb923c':p>=60?'#fde047':p>=40?'#bae6fd':p>=25?'#fbcfe8':p>=10?'#d6d3d1':''
+let vorig={};
+function hud(){const x=score(i),el=$('hud'),d=vorig[i]===undefined?0:x.got-vorig[i];vorig[i]=x.got;const k=kleurPct(x.pct),donker=x.pct===100,f=n=>String(n).replace('.',',');
+el.style.background=k||'#fff';el.style.color=donker?'#fff':'#1e293b';
+el.innerHTML=`<div class="flex justify-between gap-2 font-bold"><span>Les ${i+1}: ${f(x.got)} / ${f(x.max)} punten</span><span>${d?(d>0?'+':'−')+f(Math.abs(d))+' · ':''}${x.pct}%</span></div><div style="height:6px;border-radius:3px;background:rgba(0,0,0,.15);margin-top:4px"><div style="height:6px;border-radius:3px;width:${x.pct}%;background:${donker?'#fff':'#0f766e'}"></div></div>`}
+function paint(){hud();kleurKaarten();$('grid').innerHTML='';L.forEach((l,k)=>{const p=score(k).pct,b=document.createElement('button');b.className='btn';b.textContent=(k+1)+(p===100?' ✓':'');
+if(p>=10){b.style.background=kleurPct(p);b.style.color=p===100?'#fff':'#1e293b'}
 if(k===i)b.style.outline='3px solid #0d9488';b.title=`Les ${k+1}: ${p}%`;b.setAttribute('aria-label',b.title);b.onclick=()=>{i=k;render()};$('grid').appendChild(b)});$('sel').value=i;
 const x=score(i),n=x.pct===100?'🏆 Meester':x.pct>=60?'💪 Gevorderd':x.pct>=40?'🚶 Op weg':'🌱 Starter';
-$('meter').innerHTML=`<b>Les ${i+1}: ${n} · ${x.pct}%</b> (${x.got} van ${x.max} punten)<progress class="w-full" max="${x.max}" value="${x.got}"></progress><div class="text-xs">Afgevinkt ${x.vink}/${x.vmax} · Quiz ${x.quizP}/${L[i].q.length} · Dialoogvraag ${x.dv}/1 · Vertaalzinnen ${x.zv}/5 · Schrijven ${x.zs}/${WR[i].length}</div>`}
+$('meter').innerHTML=`<b>Les ${i+1}: ${n} · ${x.pct}%</b> (${x.got} van ${x.max} punten)<progress class="w-full" max="${x.max}" value="${x.got}"></progress><div class="text-xs">Afgevinkt ${x.vink}/${x.vmax} · Quiz ${x.quizP}/${L[i].q.length} · Dialoogvraag ${x.dv}/1 · Vertaalzinnen ${x.zv}/5 · Schrijven ${x.zs}/${WR[i].length} · Woordtrainer ${x.zt}/${x.tmax}</div>`}
 function keep(n){M['z'+i]=Math.max(score(i).quizP,n);store();paint()}
 $('reset').onclick=quiz;
 $('sel').onchange=e=>{i=+e.target.value;render()};
@@ -268,7 +278,7 @@ function next(){const box=$('tq');if(!Q.length){box.textContent=`Klaar! ${good} 
 const w=Q[0],m=+$('tm').value;box.innerHTML=`<p class="text-sm">Nog ${Q.length}</p><p class="zh text-3xl my-2">${m===1?w[2]:m===2?'🔊':w[0]}</p><div id="ta" class="grid grid-cols-2 gap-2"></div><p id="tf" class="mt-2 font-semibold"></p>`;
 if(m===2){const b=document.createElement('button');b.className='btn col-span-2';b.textContent='Nog eens luisteren';b.onclick=()=>say(w[0]);$('ta').appendChild(b);say(w[0])}
 let answered=false;
-const answer=ok=>{if(answered)return;answered=true;const k=key(w),first=!w.missed;const b=ok&&first?Math.min(5,(S[k]?.b||0)+1):0;if(ok&&first)good++;S[k]={b,due:Date.now()+GAP[b]*864e5-36e5*4};try{localStorage.setItem('zh_srs',JSON.stringify(S))}catch(e){}
+const answer=ok=>{if(answered)return;answered=true;const k=key(w),first=!w.missed;const b=ok&&first?Math.min(5,(S[k]?.b||0)+1):0;if(ok&&first){good++;if(w[3]&&!w[4]){M['t'+k]=1;store();paint()}}S[k]={b,due:Date.now()+GAP[b]*864e5-36e5*4};try{localStorage.setItem('zh_srs',JSON.stringify(S))}catch(e){}
 Q.shift();if(ok)delete w.missed;else{w.missed=1;Q.splice(Math.min(3,Q.length),0,w)}
 $('tf').textContent=`${ok?'✅':'❌'} ${w[0]} · ${w[1]} · ${w[2]}`;const n=document.createElement('button');n.className='btn mt-2';n.textContent='Volgende';n.onclick=next;box.appendChild(n)};
 if(m===3){$('ta').innerHTML='<input id="ti" class="btn" placeholder="pinyin (tonen niet nodig)" autocapitalize="off" autocomplete="off"><button class="btn" id="tok">Controleer</button>';const go=()=>answer(plain($('ti').value)===plain(w[1]));$('tok').onclick=go;$('ti').onkeydown=e=>{if(e.key==='Enter')go()}}
